@@ -15,9 +15,6 @@ class jenkins::params {
   $cli_try_sleep         = 10
   $package_cache_dir     = '/var/cache/jenkins_pkgs'
   $package_name          = 'jenkins'
-  $manage_bootstrapping  = true
-  $purge_bootstrapping   = false
-  $jenkins_sshd_port     = undef
 
   $manage_datadirs = true
   $localstatedir   = '/var/lib/jenkins'
@@ -34,7 +31,6 @@ class jenkins::params {
     'display-url-api', # dependency of mailer
   ]
   $purge_plugins = false
-  $jenkins_home = $localstatedir
 
   if versioncmp(pick($facts['jenkins_version'], '2.313'), '2.313') >= 0 {
     $systemd_type = 'simple'
