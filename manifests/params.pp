@@ -44,7 +44,6 @@ class jenkins::params {
   case $facts['os']['family'] {
     'Debian': {
       $repo                 = true
-      $libdir               = '/usr/share/jenkins'
       $package_provider     = 'dpkg'
       $service_provider     = undef
       $sysconfdir           = '/etc/default'
@@ -56,7 +55,6 @@ class jenkins::params {
     }
     'RedHat': {
       $repo                 = true
-      $libdir               = '/usr/lib/jenkins'
       $package_provider     = 'rpm'
       $sysconfdir           = '/etc/sysconfig'
       $config_hash_defaults = {
@@ -81,20 +79,10 @@ class jenkins::params {
     }
     'Archlinux': {
       $repo                 = false
-      $libdir               = '/usr/share/java/jenkins/'
       $package_provider     = 'pacman'
-      $service_provider     = undef
-      $sysconfdir           = '/etc/conf.d'
-      $config_hash_defaults = {
-        # Archlinux's jenkins package uses it's own variables
-        # which are not compatible with these.
-        #'JENKINS_JAVA_OPTIONS' => { value => $_java_args },
-        #'JENKINS_AJP_PORT'     => { value => '-1' },
-      }
     }
     default: {
       $repo                 = true
-      $libdir               = '/usr/lib/jenkins'
       $package_provider     = undef
       $service_provider     = undef
       $sysconfdir           = '/etc/sysconfig'
