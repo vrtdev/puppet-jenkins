@@ -10,6 +10,15 @@ describe 'jenkins::cli::exec' do
       let(:facts) { os_facts }
       let(:helper_cmd) { '/bin/cat /usr/share/java/puppet_helper.groovy | /usr/bin/java -jar /usr/share/java/jenkins-cli.jar -http -s http://localhost:8080 groovy =' }
 
+      context 'with an SSH key' do
+        let(:pre_condition) { "class { 'jenkins': cli_ssh_keyfile => '/path/to/key', cli_username => 'myuser' }" }
+        let(:helper_cmd) do
+          "/bin/cat /usr/share/java/puppet_helper.groovy | /usr/bin/java -jar /usr/share/java/jenkins-cli.jar -s http://localhost:8080 -i '/path/to/key' -ssh -user 'myuser' groovy ="
+        end
+
+        it { is_expected.to contain_exec('foo').with_command(sensitive("#{helper_cmd} foo")) }
+      end
+
       describe 'relationships' do
         it do
           is_expected.to contain_jenkins__cli__exec('foo').that_requires('Class[jenkins::cli_helper]')

@@ -28,7 +28,11 @@ describe 'jenkins' do
           it { is_expected.to contain_exec('reload-jenkins').with_command(%r{http://localhost:9000}) }
           it { is_expected.to contain_exec('reload-jenkins').with_command(%r{-i\s'/path/to/key'}) }
           it { is_expected.to contain_exec('reload-jenkins').that_requires('File[/path/to/libdir/jenkins-cli.jar]') }
-          it { is_expected.to contain_exec('safe-restart-jenkins') }
+
+          it do
+            is_expected.to contain_exec('safe-restart-jenkins')
+              .with_command("java -jar /path/to/libdir/jenkins-cli.jar -s http://localhost:9000 -i '/path/to/key' -ssh -user 'myuser' safe-restart && /bin/sleep 10")
+          end
 
           describe 'jenkins::cli' do
             describe 'relationships' do
@@ -54,7 +58,7 @@ describe 'jenkins' do
 
           it { is_expected.to contain_class('jenkins::cli') }
           it { is_expected.to contain_exec('jenkins-cli') }
-          it { is_expected.to contain_exec('reload-jenkins').with_command(%r{https://myjenkins.dom:8443}) }
+          it { is_expected.to contain_exec('reload-jenkins').with_command(%r{-http -s https://myjenkins.dom:8443}) }
         end
 
         context '$cli => false' do

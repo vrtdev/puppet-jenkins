@@ -329,6 +329,12 @@ class jenkins (
     warning('jenkins::purge_plugins has no effect unless jenkins::manage_datadirs is true')
   }
 
+  # The Jenkins CLI accepts only one transport mode.
+  $_cli_http_arg = $cli_ssh_keyfile ? {
+    undef   => '-http',
+    default => undef,
+  }
+
   # Construct the cli auth argument used in cli and cli_helper
   if $cli_ssh_keyfile {
     # SSH key auth

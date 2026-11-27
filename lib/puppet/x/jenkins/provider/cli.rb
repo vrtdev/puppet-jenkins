@@ -178,12 +178,14 @@ class Puppet::X::Jenkins::Provider::Cli < Puppet::Provider
     base_cmd = cli_pre_cmd + [
       command(:java),
       '-jar', cli_jar,
-      '-http',
+    ]
+    connection_args = [
       '-s', url,
       '-logger', 'WARNING',
     ]
 
-    cli_cmd = base_cmd + [command]
+    http_cmd = base_cmd + ['-http'] + connection_args
+    cli_cmd = http_cmd + [command]
     cli_cmd.flatten!
 
     auth_cmd = nil
@@ -191,11 +193,11 @@ class Puppet::X::Jenkins::Provider::Cli < Puppet::Provider
     if !ssh_private_key.nil?
       raise 'cli_username must be set' if cli_username.nil? || cli_username.empty?
 
-      auth_cmd = base_cmd + ['-i', ssh_private_key] + ['-ssh', '-user', cli_username] + [command]
+      auth_cmd = base_cmd + connection_args + ['-i', ssh_private_key, '-ssh', '-user', cli_username] + [command]
     # either we have a prepared username:password file, just use it
     # or we have username and password, then we create the password file and use it
     elsif cli_password_file_exists || (!cli_username.nil? && !cli_password.nil?)
-      auth_cmd = base_cmd + ['-auth', "@#{cli_password_file}"] + [command]
+      auth_cmd = http_cmd + ['-auth', "@#{cli_password_file}"] + [command]
     end
     auth_cmd&.flatten!
 
